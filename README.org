@@ -1,0 +1,230 @@
+#+title: remember.you
+#+subtitle: The humans behind technology
+
+* What it is
+
+Every algorithm, tool, protocol and method we use was made by people. As answers come more and more from machines, the names of those people fade. remember.you is a directory that keeps them: who first posed a problem, who solved it, who improved it, who still maintains it, and what shaped them as people.
+
+It is human first. A person is more than a list of credits: their background, the people and books that influenced them, where they worked and what they wrote matter too. The idea grew from the essay [[https://blainsmith.com/essays/humanities-in-the-machine/][Humanities in the Machine]] by Blain Smith.
+
+Its principles:
+
+- Every statement is a claim with a source and a status. Nothing is verified until a person/volunteer has checked a primary or secondary source.
+- Credit is precise. "Originated", "independently originated", "improved", "named" and "popularized" are different roles, so a namesake is never mistaken for an inventor.
+- Disputed credit is shown as disputed, with a note that explains why.
+- Open knowledge only: open methods, open tools, open data.
+- One graph, many views. The data is a graph of people, works and claims. The website is one view of it; the same graph is published as JSON for any other tool.
+
+* Quick start
+
+You need:
+
+- Emacs 31 or later.
+- [[https://github.com/idlip/denden][Denden]], an Org based site generator, for the website. It needs Org 9.8 or later and htmlize. The justfile looks for it in =~/d-git/d-site/denden=; set =DENDEN_DIRECTORY= to use another place.
+- [[https://github.com/casey/just][just]] to run the tasks.
+- For =just check=, the lint tools =xr.el= and =relint.el=. The justfile looks in =~/d-git/d-site/tools/lint=; set =LINT_TOOLS_DIRECTORY= to use another place.
+- =static-web-server= for =just web=. Without it, the recipe runs it with =nix run=.
+
+Then:
+
+#+begin_src sh
+just check     # compile, lint, check the data, run the tests
+just preview   # build the site with proposed claims, at http://localhost:7777/
+just web       # serve public/ on this machine only (run it in its own terminal)
+#+end_src
+
+All tasks:
+
+| Task         | What it does                                                                        |
+|--------------+-------------------------------------------------------------------------------------|
+| =just data=    | Check every record against the data shapes and the rules                            |
+| =just export=  | Write =build/records.json= and =build/graph.json=                                       |
+| =just format=  | Print every data file with one key per line                                         |
+| =just build=   | Build the release site into =public/=: accepted entries and verified claims only      |
+| =just preview= | Build the site with candidate entries and proposed claims, for review               |
+| =just dev=     | Rebuild the preview on every change                                                 |
+| =just web=     | Serve =public/= at =http://localhost:7777/=                                             |
+| =just test=    | Run the tests                                                                       |
+| =just check=   | Byte-compile with warnings as errors, run checkdoc and relint, check the data, test |
+
+* How it is built
+
+#+begin_example
+data/*.eld  ──read──▶  remember-you.el  ──▶  build/graph.json, build/records.json
+ (records)            (shapes, rules,             │
+                       graph, formatter)          ▼
+                                         remember-you-site.el  ──▶  public/
+                                         (pages through Denden,     (HTML pages
+                                          link check)                + graph.json)
+#+end_example
+
+There are three layers:
+
+1. *Data.* Four Lisp data files under =data/=, one per kind of record. You edit them by hand in Emacs.
+2. *Core.* =remember-you.el= reads the data with =read= only, so data never runs as code. One table, =remember-you-shapes=, defines every field. That table drives the checks, the JSON export and the formatter. The core then checks the rules that span records and writes the graph.
+3. *Views.* =remember-you-site.el= turns the published graph into a website with Denden: a page for every entry, person and group, a directory, a sources page, and =graph.json= of the published graph, so the static site is also a read-only data API. Later views (feeds, a graph view, other tools) read the same graph.
+
+The files:
+
+| File                 | Holds                                                         |
+|----------------------+---------------------------------------------------------------|
+| =data/entries.eld=     | Works, methods, tools and problems                            |
+| =data/people.eld=      | People                                                        |
+| =data/groups.eld=      | Teams, labs and organisations                                 |
+| =data/sources.eld=     | Everything the claims cite                                    |
+| =remember-you.el=      | Reading, checking, publishing, the graph, the formatter       |
+| =remember-you-site.el= | The website: layouts, pages, link check                       |
+| =site/content/=        | Ordinary Org pages of the site, such as the home page         |
+| =site/static/=         | Files copied to the site as they are, such as the style sheet |
+| =test/=                | Tests                                                         |
+
+* The data
+
+** A record
+
+A record is a list: its kind, its id, then keys and values, one key per line.
+
+#+begin_src lisp-data
+(entry dijkstras-algorithm
+       :kind algorithm
+       :title "Dijkstra's algorithm"
+       :summary "A greedy method that finds shortest paths from one vertex in a graph with non-negative edge weights."
+       :status candidate
+       :identifiers (:wikidata "Q8548")
+       :credits
+       ((:person edsger-dijkstra
+                 :role originated
+                 :date (:year 1959 :basis published)
+                 :confidence established
+                 :status proposed
+                 :sources (dijkstra-1959)
+                 :proposed-by "claude-opus-5-5"))
+       :links
+       ((:type solves
+               :entry single-source-shortest-path
+               :status proposed
+               :sources (dijkstra-1959))))
+#+end_src
+
+- Ids and closed values are symbols: =dijkstras-algorithm=, =originated=. Ids are lower case words joined by hyphens.
+- Text is a string.
+- A historical date is a plist: =(:year 1959 :month 12 :basis published)=. It can also carry =:day= and =:circa t=. A negative year is BCE.
+- A day of access is a string: ="2026-12-23"=.
+
+The full list of fields, with their types, is =remember-you-shapes= in =remember-you.el=. =C-h v remember-you-shapes= shows it.
+
+** Kinds of record
+
+| Record | What it is                                                                                                                |
+|--------+---------------------------------------------------------------------------------------------------------------------------|
+| entry  | A work: problem, algorithm, data structure, protocol, format, language, tool, method, law, concept, writing or antecedent |
+| person | A human                                                                                                                   |
+| group  | A team, lab, company, foundation, committee, community, university or school                                              |
+| source | Anything a claim cites: a paper, book, request for comments, standard, interview, repository, web page and so on          |
+
+An /antecedent/ is a non-technical idea, text or natural phenomenon that a work is named after or inspired by, such as the luminiferous aether behind the name Ethernet.
+
+** Claims
+
+A claim is a sourced statement. Every claim has a =:status= (proposed, verified or rejected) and one or more =:sources=. It can also have =:evidence= (exact quotes for the reviewer, never published), a =:note=, =:proposed-by=, =:verified-by= and =:verified-on=.
+
+| Claim       | Lives on | Says                                                                   |
+|-------------+----------+------------------------------------------------------------------------|
+| credit      | entry    | A person or group had a role in this work, with a date or a period     |
+| named after | entry    | The work is named after a person, group or entry                       |
+| link        | entry    | The work solves, improves, uses, implements (and more) another entry   |
+| best known  | problem  | The best known solution, by a measure, as of a date                    |
+| background  | person   | What shaped them: education, early interests, turning points           |
+| influence   | person   | A person or work that influenced them, taught them or worked with them |
+| affiliation | person   | A group they belonged to, with a position and a period                 |
+
+Credit roles: originated, independently originated, posed, first solved, improved, proved, designed, specified, implemented, founded, maintained, contributed, named, popularized. A credit's =:confidence= is established, contested or uncertain.
+
+** Sources
+
+| Tier      | Meaning                                              | Examples                                                                            |
+|-----------+------------------------------------------------------+-------------------------------------------------------------------------------------|
+| primary   | The original record, by the person or at the time    | The original paper, the request for comments, the author's own text, the repository |
+| secondary | An independent, reliable study of the primary record | A textbook, a history by a historian, a standards body                              |
+| tertiary  | A summary or a popular account                       | Wikipedia, Wikidata, essays                                                         |
+
+A claim can only be verified with at least one primary or secondary source. Wikipedia is a good place to find sources, but it is not enough to verify a claim.
+
+** What gets published
+
+- A release build (=just build=) shows accepted entries and verified claims only.
+- A preview (=just preview=) also shows candidate entries and proposed claims.
+- Rejected claims never show.
+- A person or group gets a page when a shown credit names them, or, for a group, an affiliation.
+- A link to a record is written only when that record has a page in the build.
+
+* Contributing
+
+** Adding or changing a claim
+
+1. Find the claim in a source. Prefer the primary source: the paper, the request for comments, the mailing list post, the person's own words.
+2. Add the source to =data/sources.eld= if it is new, with its tier and its web address or digital object identifier.
+3. Add the claim with =:status proposed= and its =:sources=. Put the exact sentence that supports it in =:evidence=, so a reviewer can check it quickly.
+4. Run =just check=. It must pass.
+5. A reviewer reads the source. If a primary or secondary source supports the claim, they set =:status verified=, =:verified-by= and =:verified-on=. If not, they add a better source or set =:status rejected=.
+6. An entry becomes =:status accepted= when its claims are in order and its =:rubric= passes: openness of at least 1 and a total of at least 6, out of openness, non-triviality, notability, adoption and provenance (each 0 to 2).
+
+AI tools may propose claims. They set =:proposed-by= to their model name, and a person still verifies every claim.
+
+** Rules the checker enforces
+
+- Every field matches its shape. Unknown keys, unknown symbols, repeated keys and ids that read as numbers are errors.
+- Every reference resolves: people, groups, entries and sources.
+- Every claim has a source. A verified claim has a primary or secondary source and a reviewer.
+- A contested credit has a note that explains the dispute.
+- A maintained credit has a period. A claim has a date or a period, not both.
+- Only problems have a best known solution. Only antecedents have an antecedent domain, and they must have one.
+- An entry does not link to itself or repeat a link.
+- A living person (no death date) has only a birth year, if any.
+
+** People
+
+- Store only professional, publicly documented facts. No contact details, family details or full birth dates of living people.
+- Antecedents from nature, mythology or classic texts need a historian or the inventor's own words. A popular story is not enough.
+- A person may ask for a takedown. =:takedown requested= hides everything personal: birth year, background, influences, affiliations and own words. Credits for their work stay, because they are about the work.
+
+** Editing in Emacs
+
+- The =.eld= files open in =lisp-data-mode=. Structural editing (paredit, puni, lispy) works.
+- =M-x remember-you-format-buffer= (or =just format=) prints every record with one key per line, in the order of the shapes table. It leaves a record that holds a comment as it is, so your comments are never lost.
+- =.dir-locals.el= sets spaces for indentation and 80 columns for Emacs Lisp.
+
+** Changing the code
+
+- Names are full words, with no abbreviations. Every function has a docstring whose first line is a full sentence.
+- Tests cover the essential core: the rules and the outputs that must not break. A change in behaviour gets a test that fails without the change.
+- =just check= must pass before a commit.
+- Commits follow Conventional Commits, one purpose each, with short bullets that say what and why.
+
+* Output
+
+=build/graph.json=, and =graph.json= on the site, look like this:
+
+#+begin_src js
+{
+  "format": "remember-you-graph",
+  "version": 1,
+  "nodes": [
+    { "key": "person:edsger-dijkstra", "kind": "person", "id": "edsger-dijkstra", "name": "Edsger W. Dijkstra", ... }
+  ],
+  "edges": [
+    { "from": "person:edsger-dijkstra", "to": "entry:dijkstras-algorithm",
+      "relation": "credit", "role": "originated", "status": "proposed", "sources": ["dijkstra-1959"], ... }
+  ]
+}
+#+end_src
+
+Every record is a node, without its claim lists. Every claim that points at a record is an edge. A credit points from the person or group to the work; every other claim points from its owner to its target. Keys in JSON use underscores: =named_after=, =proposed_by=, =web_address=.
+
+* Next
+
+- Feeds of newly verified claims, a "human of the day", a random person, and topic pages.
+- Mentions: news articles about people and works, as a new kind of record.
+- A graph view, and a SQLite file of the graph.
+- Open data exports with their licences.
+- The design of the site.
