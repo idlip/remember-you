@@ -806,6 +806,18 @@ again would drop the comment.  Text between records is kept."
         (kill-emacs 1)
       (princ (format "ok: %d records\n" (length (plist-get data :records)))))))
 
+(defun remember-you-batch-format ()
+  "Format each data file named on the command line, in place.
+Tools such as treefmt call this with the file names as arguments."
+  (let ((make-backup-files nil))
+    (dolist (file command-line-args-left)
+      (with-current-buffer (find-file-noselect file)
+        (lisp-data-mode)
+        (remember-you-format-buffer)
+        (save-buffer)
+        (kill-buffer))))
+  (setq command-line-args-left nil))
+
 (defun remember-you-batch-export ()
   "Check the data, then write build/records.json and build/graph.json."
   (let ((data (remember-you-load)))
