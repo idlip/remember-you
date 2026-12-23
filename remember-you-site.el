@@ -119,10 +119,17 @@ The plain name is used when the record has no page in this build."
         (format "since %s" (remember-you-site--date (plist-get period :from))))
     (remember-you-site--date (plist-get claim :date))))
 
-(defun remember-you-site--sources-node (claim)
-  "Return links to the sources of CLAIM on the sources page."
+(defun remember-you-site--sources-node (claim view)
+  "Return links to the sources of CLAIM on the sources page, using VIEW.
+Each link reads \"source\" but is named by the source's title, so a
+list of links stays clear to screen reader users (WCAG 2.4.4)."
   `(span (:class "sources")
-         ,@(mapcar (lambda (source) `(a (:href ,(format "/sources/#%s" source) :title ,(symbol-name source)) "source"))
+         ,@(mapcar (lambda (source)
+                     (let ((title (remember-you-site--label view 'source source)))
+                       `(a (:href ,(format "/sources/#%s" source)
+                                  :aria-label ,(format "Source: %s" title)
+                                  :title ,title)
+                           "source")))
                    (plist-get claim :sources))))
 
 (defun remember-you-site--status-node (claim)
@@ -135,15 +142,16 @@ The plain name is used when the record has no page in this build."
   (when items
     `(section nil (h2 nil ,title) (ul nil ,@(mapcar (lambda (item) `(li nil ,@item)) items)))))
 
-(defun remember-you-site--claim-tail (claim)
-  "Return the nodes that end the line of CLAIM: date, confidence, status, sources."
+(defun remember-you-site--claim-tail (claim view)
+  "Return the nodes that end the line of CLAIM, using VIEW.
+They are its date, confidence, status and sources."
   (delq nil (list (when-let* ((shown (remember-you-site--when claim))) (format ", %s" shown))
                   (unless (memq (plist-get claim :confidence) '(nil established))
                     (format " (%s)" (plist-get claim :confidence)))
                   " "
                   (remember-you-site--status-node claim)
                   " "
-                  (remember-you-site--sources-node claim))))
+                  (remember-you-site--sources-node claim view))))
 
 ;;;; Entry pages
 
@@ -170,7 +178,7 @@ The plain name is used when the record has no page in this build."
                               (remember-you-site--link view 'person (plist-get credit :person))
                             (remember-you-site--link view 'group (plist-get credit :group)))
                           (format " %s" (alist-get (plist-get credit :role) remember-you-site-role-words)))
-                    (remember-you-site--claim-tail credit)))
+                    (remember-you-site--claim-tail credit view)))
           (seq-sort-by #'remember-you--claim-year #'< (plist-get fields :credits))))
 
 (defun remember-you--claim-year (claim)
@@ -208,7 +216,7 @@ The plain name is used when the record has no page in this build."
   (mapcar (lambda (claim)
             (let ((kind (seq-find (lambda (kind) (plist-get claim (remember-you-site--key kind))) '(person group entry))))
               (append (list (remember-you-site--link view kind (plist-get claim (remember-you-site--key kind))))
-                      (remember-you-site--claim-tail claim))))
+                      (remember-you-site--claim-tail claim view))))
           (plist-get fields :named-after)))
 
 (defun remember-you-site--connection-items (view record)
@@ -217,13 +225,13 @@ The plain name is used when the record has no page in this build."
    (mapcar (lambda (link)
              (append (list (format "%s " (car (alist-get (plist-get link :type) remember-you-site-link-words)))
                            (remember-you-site--link view 'entry (plist-get link :entry)))
-                     (remember-you-site--claim-tail link)))
+                     (remember-you-site--claim-tail link view)))
            (plist-get (plist-get record :fields) :links))
    (cl-loop for (from-id . link) in (gethash (plist-get record :id) (plist-get view :backlinks))
             unless (eq (plist-get link :type) 'solves)
             collect (append (list (format "%s " (cdr (alist-get (plist-get link :type) remember-you-site-link-words)))
                                   (remember-you-site--link view 'entry from-id))
-                            (remember-you-site--claim-tail link)))))
+                            (remember-you-site--claim-tail link view)))))
 
 ;;;; Person and group pages
 
@@ -239,12 +247,12 @@ The plain name is used when the record has no page in this build."
                                                (remember-you-site--date (plist-get fields :died)))))
               ,(when (plist-get fields :summary) `(p (:class "summary") ,(plist-get fields :summary)))
               ,(remember-you-site--section
-                "Background" (mapcar (lambda (claim) (cons (plist-get claim :text) (remember-you-site--claim-tail claim)))
+                "Background" (mapcar (lambda (claim) (cons (plist-get claim :text) (remember-you-site--claim-tail claim view)))
                                      (plist-get fields :background)))
               ,(remember-you-site--section "Work" (remember-you-site--work-items view 'person (plist-get record :id)))
               ,(remember-you-site--section
                 "Places of work" (mapcar (lambda (claim) (cons (remember-you-site--link view 'group (plist-get claim :group))
-                                                                (remember-you-site--claim-tail claim)))
+                                                                (remember-you-site--claim-tail claim view)))
                                          (plist-get fields :affiliations))))))
 
 (defun remember-you-site--work-items (view kind id)
@@ -257,7 +265,7 @@ The plain name is used when the record has no page in this build."
     (mapcar (pcase-lambda (`(,credit . ,entry-id))
               (append (list (format "%s " (capitalize (alist-get (plist-get credit :role) remember-you-site-role-words)))
                             (remember-you-site--link view 'entry entry-id))
-                      (remember-you-site--claim-tail credit)))
+                      (remember-you-site--claim-tail credit view)))
             (seq-sort-by (lambda (item) (remember-you--claim-year (car item))) #'< items))))
 
 (defun remember-you-site-group-layout (_site page _pages)
@@ -278,7 +286,7 @@ The plain name is used when the record has no page in this build."
            append (cl-loop for claim in (plist-get (plist-get record :fields) :affiliations)
                            when (eq (plist-get claim :group) group-id)
                            collect (cons (remember-you-site--link view 'person (plist-get record :id))
-                                         (remember-you-site--claim-tail claim)))))
+                                         (remember-you-site--claim-tail claim view)))))
 
 ;;;; Directory and sources pages
 
