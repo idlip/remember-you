@@ -39,14 +39,14 @@ All tasks:
 |--------------+-------------------------------------------------------------------------------------|
 | =just data=    | Check every record against the data shapes and the rules                            |
 | =just export=  | Write =build/records.json= and =build/graph.json=                                       |
-| =just format=  | Print every data file with one key per line                                         |
+| =just format=  | Format every file with treefmt: style sheets, the justfile and the data           |
 | =just build=   | Build the release site into =public/=: accepted entries and verified claims only      |
 | =just deploy=  | Build the release site and publish it on the =gh-pages= branch                     |
 | =just preview= | Build the site with candidate entries and proposed claims, for review               |
 | =just dev=     | Rebuild the preview on every change                                                 |
 | =just web=     | Serve =public/= at =http://localhost:7777/=                                             |
 | =just test=    | Run the tests                                                                       |
-| =just check=   | Byte-compile with warnings as errors, run checkdoc and relint, check the data, test |
+| =just check=   | Byte-compile with warnings as errors, checkdoc, package-lint, relint, data, tests  |
 
 ** Publishing
 
