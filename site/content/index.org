@@ -1,0 +1,8 @@
+#+title: remember.you
+#+description: The humans behind technology.
+
+Every algorithm, tool and protocol we use was made by people. Many of their names are slipping away behind the machines. remember.you keeps them: who first posed a problem, who solved it, who improved it, who still maintains it, and what shaped them.
+
+Start with the [[/directory/][directory]]. A problem page shows its solutions over time, and every person page shows their work and what shaped them.
+
+Every claim on this site has a source and a status. Nothing is verified until a person has checked a primary or reliable secondary source. The whole graph is open data at [[/graph.json][graph.json]].

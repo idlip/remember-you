@@ -1,0 +1,12 @@
+/* A plain, readable placeholder. The real look comes after the UI research. */
+:root { color-scheme: light dark; --accent: #8a4b00; --muted: #6b6b6b; }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem; font: 1.05rem/1.6 Georgia, serif; }
+header nav a, footer { font-family: system-ui, sans-serif; font-size: 0.9rem; }
+header nav a { margin-right: 1rem; }
+a { color: var(--accent); }
+.kind, .years { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.topic { margin-left: 0.75rem; text-transform: none; }
+.summary { font-size: 1.15rem; }
+.status { font-family: system-ui, sans-serif; font-size: 0.75rem; padding: 0 0.4rem; border: 1px solid var(--muted); border-radius: 0.3rem; color: var(--muted); }
+.sources a { font-family: system-ui, sans-serif; font-size: 0.75rem; margin-left: 0.25rem; }
+.tier { font-family: system-ui, sans-serif; font-size: 0.75rem; color: var(--muted); }
