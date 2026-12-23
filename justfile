@@ -62,8 +62,8 @@ test:
         $(find test -name '*-test.el' -printf '-l %p ') \
         -f ert-run-tests-batch-and-exit
 
-# Byte-compile with warnings as errors, checkdoc, relint, check the data, then test.
-# package-lint joins once the project has a public URL for its header.
+# Byte-compile with warnings as errors, checkdoc, package-lint, relint, check the data, then test.
+# package-lint reads the core only: the site file needs Denden, which no package archive has yet.
 check: && data test
     #!/usr/bin/env bash
     set -euo pipefail
@@ -74,5 +74,10 @@ check: && data test
         checkdoc=$(emacs --batch -Q --eval "(checkdoc-file \"$file\")" 2>&1)
         [ -z "$checkdoc" ] || { echo "$checkdoc"; exit 1; }
     done
+    packages=$(mktemp -d)
+    emacs --batch -Q --eval "(setq package-user-dir \"$packages\")" -l {{ lint_tools }}/package-lint.el \
+        --eval '(setq package-lint-main-file "remember-you.el")' \
+        -f package-lint-batch-and-exit remember-you.el
+    rm -rf "$packages"
     emacs --batch -Q -l {{ lint_tools }}/xr.el -l {{ lint_tools }}/relint.el \
         -f relint-batch remember-you.el remember-you-site.el
