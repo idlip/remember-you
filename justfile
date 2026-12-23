@@ -36,14 +36,14 @@ dev:
         nix run nixpkgs#watchexec -- "${watch[@]}"
     fi
 
-# Serve public/ at http://localhost:7777. Run it in its own terminal.
+# Serve public/ at http://localhost:7777, on this machine only. Run it in its own terminal.
 web:
     #!/usr/bin/env bash
     set -euo pipefail
     if command -v static-web-server >/dev/null; then
-        static-web-server --root {{public}} --port {{port}} --cache-control-headers false
+        static-web-server --host 127.0.0.1 --root {{public}} --port {{port}} --cache-control-headers false
     else
-        nix run nixpkgs#static-web-server -- --root {{public}} --port {{port}} --cache-control-headers false
+        nix run nixpkgs#static-web-server -- --host 127.0.0.1 --root {{public}} --port {{port}} --cache-control-headers false
     fi
 
 # Print every data file with one key per line (records with comments are left alone).
