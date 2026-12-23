@@ -310,7 +310,7 @@ The plain name is used when the record has no page in this build."
          (cited (remember-you-site--cited-sources view)))
     `(article (:class "sources-page")
               (h1 nil "Sources")
-              (p nil "T1 is a primary source, T2 an independent reliable secondary source, T3 a tertiary or popular one.")
+              (p nil "A primary source is the original record. A secondary source is an independent, reliable study of it. A tertiary source is a summary or a popular account.")
               (ul nil ,@(cl-loop for record in (plist-get view :records)
                                  when (and (eq (plist-get record :kind) 'source) (memq (plist-get record :id) cited))
                                  collect (remember-you-site--source-item record))))))
@@ -326,8 +326,9 @@ The plain name is used when the record has no page in this build."
 (defun remember-you-site--source-item (record)
   "Return the list item for source RECORD."
   (let* ((fields (plist-get record :fields))
-         (address (or (plist-get fields :url)
-                      (and (plist-get fields :doi) (concat "https://doi.org/" (plist-get fields :doi))))))
+         (identifier (plist-get fields :digital-object-identifier))
+         (address (or (plist-get fields :web-address)
+                      (and identifier (concat "https://doi.org/" identifier)))))
     `(li (:id ,(symbol-name (plist-get record :id)))
          (span (:class "tier") ,(symbol-name (plist-get fields :tier)))
          " "

@@ -68,10 +68,10 @@
     (relation influenced-by studied-under tutored-by collaborated-with read)
     (group-kind team lab company foundation committee community university
                 school)
-    (source-type paper book chapter rfc standard thesis report interview
+    (source-type paper book chapter request-for-comments standard thesis report interview
                  oral-history talk essay manual repository commit
                  mailing-list web encyclopedia database)
-    (tier T1 T2 T3)
+    (tier primary secondary tertiary)
     (takedown none requested honoured)
     (antecedent-domain nature mythology literature philosophy mathematics
                        science craft))
@@ -99,10 +99,10 @@
     (period
      :fields ((:from (shape date) required)
               (:to (shape date))))
-    (ids
+    (identifiers
      :fields ((:wikidata string) (:orcid string) (:dblp string)
               (:openalex string) (:github string) (:website string)
-              (:repository string) (:swh string) (:dads string)))
+              (:repository string) (:software-heritage string) (:algorithms-dictionary string)))
     (evidence
      :fields ((:source id required)
               (:quote string required)
@@ -171,7 +171,7 @@
               (:licence string)
               (:antecedent-domain (member antecedent-domain))
               (:source id)
-              (:ids (shape ids))
+              (:identifiers (shape identifiers))
               (:credits (list (shape credit)))
               (:named-after (list (shape named-after)))
               (:links (list (shape link)))
@@ -182,7 +182,7 @@
               (:born (shape date))
               (:died (shape date))
               (:summary string)
-              (:ids (shape ids))
+              (:identifiers (shape identifiers))
               (:writings (list id))
               (:background (list (shape background)))
               (:influences (list (shape influence)))
@@ -193,7 +193,7 @@
      :fields ((:name string required)
               (:kind (member group-kind) required)
               (:summary string)
-              (:ids (shape ids))))
+              (:identifiers (shape identifiers))))
     (source
      :fields ((:type (member source-type) required)
               (:tier (member tier) required)
@@ -203,14 +203,14 @@
               (:published-in string)
               (:volume string)
               (:pages string)
-              (:doi string)
-              (:url string)
-              (:archived-url string)
+              (:digital-object-identifier string)
+              (:web-address string)
+              (:archived-web-address string)
               (:revision string)
               (:accessed day)
               (:licence string)
               (:note string))
-     :at-least-one (:url :doi)))
+     :at-least-one (:web-address :digital-object-identifier)))
   "Every shape of data, with its fields in the order they are written.
 A field is (KEY TYPE FLAG...).  TYPE is string, boolean, id, day,
 \(range MIN MAX), (member VOCABULARY), (list TYPE) or (shape NAME).
@@ -409,7 +409,7 @@ for ids that repeat within one kind."
     (person :background :influences :affiliations))
   "The claim lists of each record kind.")
 
-(defconst remember-you-scholarly-tiers '(T1 T2)
+(defconst remember-you-scholarly-tiers '(primary secondary)
   "Source tiers that can make a claim verified.")
 
 (defconst remember-you-accept-score 6
@@ -489,7 +489,7 @@ finds the sources."
                        (memq (plist-get (plist-get (gethash (cons 'source source) index) :fields) :tier)
                              remember-you-scholarly-tiers))
                      (plist-get claim :sources))
-     (list (format "%s: a verified claim needs at least one T1 or T2 source" location)))
+     (list (format "%s: a verified claim needs at least one primary or secondary source" location)))
    (unless (and (plist-get claim :verified-by) (plist-get claim :verified-on))
      (list (format "%s: a verified claim needs :verified-by and :verified-on" location)))))
 

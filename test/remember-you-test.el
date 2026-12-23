@@ -26,8 +26,8 @@
 
 (defun remember-you-test--dataset-problems (entry)
   "Return problem messages for a small dataset holding ENTRY text.
-The dataset has one person, ada, and two sources: paper (T1) and
-blog (T3)."
+The dataset has one person, ada, and two sources: paper (primary) and
+blog (tertiary)."
   (let ((directory (make-temp-file "remember-you-data" t)))
     (unwind-protect
         (progn
@@ -35,8 +35,8 @@ blog (T3)."
           (with-temp-file (expand-file-name "people.eld" directory) (insert "(person ada :name \"Ada\")"))
           (with-temp-file (expand-file-name "groups.eld" directory))
           (with-temp-file (expand-file-name "sources.eld" directory)
-            (insert "(source paper :type paper :tier T1 :title \"P\" :doi \"10.1/x\")
-                     (source blog :type web :tier T3 :title \"B\" :url \"https://example.org\")"))
+            (insert "(source paper :type paper :tier primary :title \"P\" :digital-object-identifier \"10.1/x\")
+                     (source blog :type web :tier tertiary :title \"B\" :web-address \"https://example.org\")"))
           (mapcar (lambda (problem) (plist-get problem :message))
                   (plist-get (remember-you-load directory) :problems)))
       (delete-directory directory t))))
@@ -59,11 +59,11 @@ blog (T3)."
     (should (seq-some (lambda (message) (string-search "unknown source missing-paper" message)) messages))))
 
 (ert-deftest remember-you-test-verified-needs-scholarly-source ()
-  "A verified claim backed only by a T3 source is reported."
+  "A verified claim backed only by a tertiary source is reported."
   (let ((messages (remember-you-test--dataset-problems
                    (remember-you-test--entry-with-credit
                     ":status verified :sources (blog) :verified-by \"me\" :verified-on \"2026-12-23\""))))
-    (should (seq-some (lambda (message) (string-search "T1 or T2" message)) messages))))
+    (should (seq-some (lambda (message) (string-search "primary or secondary" message)) messages))))
 
 (ert-deftest remember-you-test-accepted-entry-needs-rubric ()
   "An accepted entry with a low rubric total is reported."

@@ -7,7 +7,7 @@
        :summary "A small, general-purpose systems programming language created at Bell Labs."
        :topics ("programming languages" "systems programming")
        :status candidate
-       :ids (:wikidata "Q15777")
+       :identifiers (:wikidata "Q15777")
        :credits
        ((:person dennis-ritchie
                  :role designed
@@ -24,7 +24,7 @@
        :topics ("graph theory" "shortest paths")
        :status candidate
        :rubric (:openness 2 :non-triviality 2 :notability 2 :adoption 2 :provenance 2)
-       :ids (:wikidata "Q8548")
+       :identifiers (:wikidata "Q8548")
        :credits
        ((:person edsger-dijkstra
                  :role originated
@@ -32,7 +32,7 @@
                  :confidence established
                  :status proposed
                  :sources (dijkstra-1959)
-                 :note "Wikipedia says it was conceived in 1956. That date needs its own T1 source before it is added."
+                 :note "Wikipedia says it was conceived in 1956. That date needs its own primary source before it is added."
                  :proposed-by "claude-opus-5-5")
         (:person michael-fredman
                  :role improved
@@ -67,7 +67,7 @@
        :summary "A priority queue with cheap amortized insert and decrease-key, used to speed up graph algorithms."
        :topics ("priority queues" "amortized analysis")
        :status candidate
-       :ids (:wikidata "Q1410737")
+       :identifiers (:wikidata "Q1410737")
        :credits
        ((:person michael-fredman
                  :role originated
@@ -91,7 +91,7 @@
        :summary "A distributed version control system, first written for Linux kernel development."
        :topics ("version control")
        :status candidate
-       :ids (:wikidata "Q186055")
+       :identifiers (:wikidata "Q186055")
        :credits
        ((:person linus-torvalds
                  :role founded
@@ -112,7 +112,7 @@
                  :evidence
                  ((:source wikipedia-git
                            :quote "Torvalds turned over maintenance on 26 July 2005 to Junio Hamano, a major contributor to the project."))
-                 :note "Needs a T1 source, such as the hand-over message on the Git mailing list."
+                 :note "Needs a primary source, such as the hand-over message on the Git mailing list."
                  :proposed-by "claude-opus-5-5")))
 
 (entry linus-law
@@ -121,7 +121,7 @@
        :summary "The claim that with enough reviewers, every bug is quickly found and its fix is obvious to someone."
        :topics ("software engineering" "open source")
        :status candidate
-       :ids (:wikidata "Q189286")
+       :identifiers (:wikidata "Q189286")
        :credits
        ((:person eric-raymond
                  :role originated
@@ -146,7 +146,7 @@
        :summary "Find the path of least total length from one vertex of a weighted graph to the others."
        :topics ("graph theory")
        :status candidate
-       :ids (:wikidata "Q1058754"))
+       :identifiers (:wikidata "Q1058754"))
 
 (entry tcp
        :kind protocol
@@ -155,7 +155,7 @@
        :summary "A protocol for reliable, ordered delivery of a byte stream between programs on a packet network."
        :topics ("networking" "internet")
        :status candidate
-       :ids (:wikidata "Q8803")
+       :identifiers (:wikidata "Q8803")
        :credits
        ((:person vint-cerf
                  :role designed
@@ -176,5 +176,5 @@
                  :date (:year 1981 :month 9 :basis published)
                  :confidence established
                  :status proposed
-                 :sources (rfc-793)
+                 :sources (request-for-comments-793)
                  :proposed-by "claude-opus-5-5")))
