@@ -1,0 +1,19 @@
+# treefmt.toml: `just format` (or `treefmt`) formats every file below.
+
+# Style sheets, scripts, JSON and YAML.
+[formatter.oxfmt]
+command = "oxfmt"
+includes = ["*.css", "*.js", "*.json", "*.yaml", "*.yml"]
+excludes = ["build/**", "public/**"]
+
+# The justfile, in just's own layout.
+[formatter.just]
+command = "just"
+options = ["--fmt", "--justfile"]
+includes = ["justfile"]
+
+# Data records: one key per line, in the order of remember-you-shapes.
+[formatter.lisp-data]
+command = "emacs"
+options = ["--batch", "-Q", "-L", ".", "-l", "remember-you.el", "-f", "remember-you-batch-format"]
+includes = ["data/*.eld"]

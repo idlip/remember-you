@@ -9,19 +9,19 @@ site := "emacs --batch -Q -L " + denden + " -L . -l remember-you-site.el"
 
 # Check the data: every record against the shapes table and the rules.
 data:
-    {{core}} -f remember-you-batch-check
+    {{ core }} -f remember-you-batch-check
 
 # Write build/records.json and build/graph.json from the data.
 export:
-    {{core}} -f remember-you-batch-export
+    {{ core }} -f remember-you-batch-export
 
 # Build the release site (accepted entries, verified claims) into public/.
 build:
-    {{site}} -f remember-you-site-batch-build
+    {{ site }} -f remember-you-site-batch-build
 
 # Build with candidate entries and proposed claims, at a local address. Serve it with `just web`.
 preview:
-    DENDEN_PREVIEW_BASE_URL=http://localhost:{{port}}/ {{site}} \
+    DENDEN_PREVIEW_BASE_URL=http://localhost:{{ port }}/ {{ site }} \
         --eval '(setq remember-you-site-drafts t)' -f remember-you-site-batch-build
 
 # Rebuild the preview on every change.
@@ -41,22 +41,24 @@ web:
     #!/usr/bin/env bash
     set -euo pipefail
     if command -v static-web-server >/dev/null; then
-        static-web-server --host 127.0.0.1 --root {{public}} --port {{port}} --cache-control-headers false
+        static-web-server --host 127.0.0.1 --root {{ public }} --port {{ port }} --cache-control-headers false
     else
-        nix run nixpkgs#static-web-server -- --host 127.0.0.1 --root {{public}} --port {{port}} --cache-control-headers false
+        nix run nixpkgs#static-web-server -- --host 127.0.0.1 --root {{ public }} --port {{ port }} --cache-control-headers false
     fi
 
-# Print every data file with one key per line (records with comments are left alone).
+# Format every file with treefmt: style sheets, the justfile and the data (see treefmt.toml).
 format:
     #!/usr/bin/env bash
     set -euo pipefail
-    for file in data/*.eld; do
-        {{core}} --eval "(let ((make-backup-files nil)) (find-file \"$file\") (remember-you-format-buffer) (save-buffer))"
-    done
+    if command -v treefmt >/dev/null; then
+        treefmt
+    else
+        nix run nixpkgs#treefmt --
+    fi
 
 # Run every test.
 test:
-    emacs --batch -Q -L {{denden}} -L . -l ert \
+    emacs --batch -Q -L {{ denden }} -L . -l ert \
         $(find test -name '*-test.el' -printf '-l %p ') \
         -f ert-run-tests-batch-and-exit
 
@@ -66,11 +68,11 @@ check: && data test
     #!/usr/bin/env bash
     set -euo pipefail
     trap 'rm -f *.elc test/*.elc' EXIT
-    emacs --batch -Q -L {{denden}} -L . --eval '(setq byte-compile-error-on-warn t)' \
+    emacs --batch -Q -L {{ denden }} -L . --eval '(setq byte-compile-error-on-warn t)' \
         -f batch-byte-compile remember-you.el remember-you-site.el test/remember-you-test.el test/remember-you-site-test.el
     for file in remember-you.el remember-you-site.el; do
         checkdoc=$(emacs --batch -Q --eval "(checkdoc-file \"$file\")" 2>&1)
         [ -z "$checkdoc" ] || { echo "$checkdoc"; exit 1; }
     done
-    emacs --batch -Q -l {{lint_tools}}/xr.el -l {{lint_tools}}/relint.el \
+    emacs --batch -Q -l {{ lint_tools }}/xr.el -l {{ lint_tools }}/relint.el \
         -f relint-batch remember-you.el remember-you-site.el
