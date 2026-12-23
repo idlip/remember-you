@@ -1,4 +1,5 @@
 build/
 public/
+.gh-pages-worktree/
 *.elc
 *~

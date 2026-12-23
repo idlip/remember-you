@@ -387,7 +387,7 @@ SITE and PAGES go to the page shell."
   "The remember.you directory: the humans behind technology."
   :title "remember.you"
   :description "The humans behind technology."
-  :base-url "https://remember.you/"
+  :base-url "https://remember.idlip.in/"
   :author "remember.you"
   :root-directory remember-you-root
   :content-directory "site/content"

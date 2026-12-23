@@ -41,11 +41,23 @@ All tasks:
 | =just export=  | Write =build/records.json= and =build/graph.json=                                       |
 | =just format=  | Print every data file with one key per line                                         |
 | =just build=   | Build the release site into =public/=: accepted entries and verified claims only      |
+| =just deploy=  | Build the release site and publish it on the =gh-pages= branch                     |
 | =just preview= | Build the site with candidate entries and proposed claims, for review               |
 | =just dev=     | Rebuild the preview on every change                                                 |
 | =just web=     | Serve =public/= at =http://localhost:7777/=                                             |
 | =just test=    | Run the tests                                                                       |
 | =just check=   | Byte-compile with warnings as errors, run checkdoc and relint, check the data, test |
+
+** Publishing
+
+=just deploy= builds the release site, copies =public/= into a =gh-pages= worktree with =CNAME= and =.nojekyll=, makes a commit and pushes it. GitHub Pages then serves the branch at the address in =CNAME=, now =https://remember.idlip.in/=. The site sits at the root of its own address, because its links start with =/=; a sub-path such as =user.github.io/remember-you/= would break them.
+
+Once, before the first deploy:
+
+1. Add a DNS record: =remember= as a =CNAME= to =idlip.github.io=.
+2. In the repository's settings, under Pages, deploy from the =gh-pages= branch and set the custom domain to =remember.idlip.in=.
+
+The remote is =idlip=; set =DEPLOY_REMOTE= to use another one.
 
 * How it is built
 

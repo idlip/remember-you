@@ -2,6 +2,7 @@
 
 public := "public"
 port := "7777"
+remote := env("DEPLOY_REMOTE", "idlip")
 denden := env("DENDEN_DIRECTORY", env("HOME") / "d-git/d-site/denden")
 lint_tools := env("LINT_TOOLS_DIRECTORY", env("HOME") / "d-git/d-site/tools/lint")
 core := "emacs --batch -Q -L . -l remember-you.el"
@@ -18,6 +19,35 @@ export:
 # Build the release site (accepted entries, verified claims) into public/.
 build:
     {{ site }} -f remember-you-site-batch-build
+
+# Build the release site, then publish public/ on the gh-pages branch, which GitHub Pages serves.
+deploy: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    worktree=.gh-pages-worktree
+    if [ ! -d "$worktree" ]; then
+        git fetch {{ remote }} gh-pages 2>/dev/null || true
+        if git rev-parse --verify --quiet gh-pages >/dev/null; then
+            git worktree add "$worktree" gh-pages
+        elif git rev-parse --verify --quiet {{ remote }}/gh-pages >/dev/null; then
+            git worktree add -b gh-pages "$worktree" {{ remote }}/gh-pages
+        else
+            git worktree add --orphan -b gh-pages "$worktree"
+        fi
+    fi
+    # Exclude .git, not .git/: in a worktree, .git is a file.
+    rsync -a --delete --exclude .git {{ public }}/ "$worktree"/
+    cp CNAME "$worktree"/CNAME
+    # GitHub Pages serves the files as they are, with no Jekyll step.
+    touch "$worktree"/.nojekyll
+    cd "$worktree"
+    git add -A
+    if git diff --cached --quiet; then
+        echo "deploy: nothing changed"
+    else
+        git commit -m "deploy $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        git push {{ remote }} gh-pages --force
+    fi
 
 # Build with candidate entries and proposed claims, at a local address. Serve it with `just web`.
 preview:
