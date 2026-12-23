@@ -228,3 +228,9 @@ Every record is a node, without its claim lists. Every claim that points at a re
 - A graph view, and a SQLite file of the graph.
 - Open data exports with their licences.
 - The design of the site.
+
+* Licence
+
+- The code is under the MIT License; see [[file:LICENSE][LICENSE]].
+- The data in =data/= is dedicated to the public domain under CC0 1.0; see [[file:data/LICENSE][data/LICENSE]]. Facts can be reused anywhere, including in Wikidata.
+- Quotations are the exception. The words in =:evidence= and =:own-words= belong to their authors and keep the terms of their sources; CC0 does not cover them. =:evidence= never leaves the data files.

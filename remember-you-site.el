@@ -8,7 +8,7 @@
 ;; Package-Requires: ((emacs "30.1"))
 ;; Keywords: data, hypermedia
 ;; URL: https://github.com/idlip/remember-you
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: MIT
 
 ;; This file is not part of GNU Emacs.
 
